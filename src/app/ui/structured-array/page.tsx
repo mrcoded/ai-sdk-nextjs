@@ -1,0 +1,88 @@
+"use client";
+
+import { useState } from "react";
+import { experimental_useObject as useObject } from "@ai-sdk/react";
+import { pokemonUISchema } from "../../api/structured-array/schema";
+
+const StructuredArrayPage = () => {
+  const [type, setType] = useState(""); //user input
+
+  // by default, useChat will send messages to /api/chat
+  const { error, submit, object, isLoading, stop } = useObject({
+    schema: pokemonUISchema,
+    api: "/api/structured-array",
+  });
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    submit({ type });
+    setType("");
+  };
+
+  return (
+    <div className="flex flex-col w-full max-w-2xl pt-12 pb-24 mx-auto">
+      {error && <div className="text-red-500 mb-4">{error.message}</div>}
+
+      <div className="space-y-8">
+        {object?.elements?.map((pokemon, idx) => (
+          <div
+            key={idx}
+            className="bg-zinc-50 dark:bg-zinc-800 p-6 rounded-lg shadow-sm"
+          >
+            <h2 className="text-2xl font-bold mb-4">{pokemon?.name}</h2>
+            <div className="grid grid-cols-2 gap-4">
+              {pokemon?.abilities?.map((ability) => (
+                <div
+                  key={ability}
+                  className="bg-zinc-100 dark:bg-zinc-700 p-3 rounded-md"
+                >
+                  {ability}
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {isLoading && (
+        <div className="mb-4">
+          <div className="flex items-center gap-2">
+            <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-400"></div>
+          </div>
+        </div>
+      )}
+
+      <form
+        onSubmit={handleSubmit}
+        className="fixed bottom-0 w-full max-w-2xl mx-auto left-0 right-0 p-4 bg-zinc-50 dark:bg-zinc-950 border-t border-zinc-200 dark:border-zinc-800 shadow-md"
+      >
+        <div className="flex gap-2">
+          <input
+            value={type}
+            onChange={(e) => setType(e.target.value)}
+            placeholder="Enter a pokemon type name..."
+            className="flex-1 dark:bg-zinc-800 p-2 border border-zinc-300 dark:border-zinc-700 shadow-xl rounded-sm ring-1 ring-zinc-300 dark:ring-zinc-200 focus:ring-2 focus:ring-blue-500 focus:outline-none transition-all"
+          />
+          {isLoading ? (
+            <button
+              className="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 cursor-pointer transition-all"
+              onClick={stop}
+            >
+              Stop
+            </button>
+          ) : (
+            <button
+              type="submit"
+              disabled={isLoading || !type}
+              className="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {isLoading ? "Generating..." : "Generate"}
+            </button>
+          )}
+        </div>
+      </form>
+    </div>
+  );
+};
+
+export default StructuredArrayPage;

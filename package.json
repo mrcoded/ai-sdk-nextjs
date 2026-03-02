@@ -9,9 +9,16 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@ai-sdk/elevenlabs": "^2.0.20",
     "@ai-sdk/google": "^3.0.30",
+    "@ai-sdk/mcp": "^1.0.21",
+    "@ai-sdk/openai": "^3.0.37",
     "@ai-sdk/react": "^3.0.99",
+    "@imagekit/next": "^2.1.5",
+    "@modelcontextprotocol/sdk": "^1.27.1",
     "ai": "^6.0.97",
+    "imagekit": "^6.0.0",
+    "lucide-react": "^0.575.0",
     "next": "16.1.6",
     "react": "19.2.3",
     "react-dom": "19.2.3",
